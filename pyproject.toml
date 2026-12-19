@@ -1,0 +1,24 @@
+[project]
+name = "bimanual-imitation-learning-pipeline"
+version = "0.1.0"
+description = "Bimanual imitation learning pipeline: ALOHA (MuJoCo) cube transfer from human teleoperation demos, PyTorch, AWS SageMaker, FastAPI."
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+dependencies = ["numpy"]
+
+[project.optional-dependencies]
+lerobot = ["lerobot[aloha]==0.7.1"]
+dev = ["pytest", "ruff"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/bimanual_il"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
