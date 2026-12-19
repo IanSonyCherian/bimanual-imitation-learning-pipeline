@@ -84,7 +84,15 @@ def longest_true_run(mask: np.ndarray) -> int:
     Hint: a Python loop over the array is fine (400 elements). A vectorised version
     pads the mask with False on both ends and uses np.diff to find run starts and ends.
     """
-    raise NotImplementedError
+    best = 0          # longest run seen so far
+    current = 0       # length of the run you're in right now
+    for x in mask:
+        if x:
+            current += 1      # True: the run gets one longer
+        else:
+            current = 0       # False: the run is broken, start over
+        best = max(best, current)   # keep whichever is bigger
+    return best
 
 
 # --------------------------------------------------------------------------- #
@@ -93,22 +101,24 @@ def longest_true_run(mask: np.ndarray) -> int:
 
 
 def check_length(ep: Episode, cfg: QualityConfig) -> Issue | None:
-    """LENGTH if len(ep) is outside [min_length, max_length], or if state, action and
-    images do not all have the same number of frames.
-
-    Hint: check the mismatch first. A mismatch means the recorder dropped frames on one
-    stream: every later frame pairs the wrong image with the wrong action.
-    """
-    raise NotImplementedError
+    """...docstring unchanged..."""
+    n_state, n_action, n_images = len(ep.state), len(ep.action), len(ep.images)
+    if not (n_state == n_action == n_images):
+        return Issue(LENGTH, f"stream lengths differ: state={n_state}, "
+                             f"action={n_action}, images={n_images}")
+    n = len(ep)
+    if not (cfg.min_length <= n <= cfg.max_length):
+        return Issue(LENGTH, f"{n} frames, outside [{cfg.min_length}, {cfg.max_length}]")
+    return None
 
 
 def check_finite(ep: Episode) -> Issue | None:
-    """NON_FINITE if state or action contains NaN or inf. Report how many values.
+    """...docstring unchanged..."""
+    bad = int((~np.isfinite(ep.state)).sum() + (~np.isfinite(ep.action)).sum())
+    if bad:
+        return Issue(NON_FINITE, f"{bad} non-finite values in state/action")
+    return None
 
-    Hint: np.isfinite. NaN would not crash training; it would silently turn the loss
-    into NaN a few thousand steps in.
-    """
-    raise NotImplementedError
 
 
 def compute_action_bounds(
