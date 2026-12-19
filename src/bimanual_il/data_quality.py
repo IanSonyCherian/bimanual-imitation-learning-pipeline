@@ -101,7 +101,7 @@ def longest_true_run(mask: np.ndarray) -> int:
 
 
 def check_length(ep: Episode, cfg: QualityConfig) -> Issue | None:
-    """...docstring unchanged..."""
+    
     n_state, n_action, n_images = len(ep.state), len(ep.action), len(ep.images)
     if not (n_state == n_action == n_images):
         return Issue(LENGTH, f"stream lengths differ: state={n_state}, "
@@ -113,7 +113,7 @@ def check_length(ep: Episode, cfg: QualityConfig) -> Issue | None:
 
 
 def check_finite(ep: Episode) -> Issue | None:
-    """...docstring unchanged..."""
+    
     bad = int((~np.isfinite(ep.state)).sum() + (~np.isfinite(ep.action)).sum())
     if bad:
         return Issue(NON_FINITE, f"{bad} non-finite values in state/action")
@@ -138,7 +138,13 @@ def compute_action_bounds(
       needs. A demo far outside the task's normal range is suspicious even if it is
       physically possible.
     """
-    raise NotImplementedError
+
+    a = np.concatenate([ep.action for ep in episodes], axis=0)  # (N, 14), a new array
+    a[~np.isfinite(a)] = np.nan                                  # inf/-inf/nan all become nan
+    low, high = np.nanquantile(a, cfg.range_quantiles, axis=0)   # each (14,)
+    margin = cfg.range_margin * (high - low)                     # (14,), one per joint
+    return low - margin, high + margin
+
 
 
 def check_action_range(ep: Episode, low: np.ndarray, high: np.ndarray) -> Issue | None:
@@ -148,7 +154,15 @@ def check_action_range(ep: Episode, low: np.ndarray, high: np.ndarray) -> Issue 
     Hint: ignore non-finite values here (check_finite reports them). Comparisons with
     NaN are False, so `a < low` already ignores NaN, but `inf > high` is True: mask it.
     """
-    raise NotImplementedError
+
+    a = ep.action                                       # (T, 14)
+    outside = ((a < low) | (a > high)) & np.isfinite(a) # (T, 14) True = bad value
+    bad = np.flatnonzero(outside.any(axis=0))           # indices of joints with any bad frame
+    if len(bad) == 0:
+        return None
+    names = ", ".join(JOINT_NAMES[j] for j in bad)
+    return Issue(ACTION_RANGE, f"actions outside bounds on: {names}")
+
 
 
 def check_dark_frames(ep: Episode, cfg: QualityConfig) -> Issue | None:
