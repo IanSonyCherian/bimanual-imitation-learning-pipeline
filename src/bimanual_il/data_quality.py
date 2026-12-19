@@ -171,7 +171,13 @@ def check_dark_frames(ep: Episode, cfg: QualityConfig) -> Issue | None:
 
     Hint: mean over axes (1, 2, 3) gives one brightness value per frame.
     """
-    raise NotImplementedError
+    brightness = ep.images.mean(axis=(1, 2, 3))
+    dark = brightness < cfg.dark_threshold
+    fraction = float(dark.mean()) if len(dark) else 0.0
+    if fraction > cfg.max_dark_fraction:
+        return Issue(DARK_FRAMES, f"{int(dark.sum())} of {len(dark)} frames dark ({fraction:.0%})")
+    return None
+
 
 
 def check_frozen_camera(ep: Episode, cfg: QualityConfig) -> Issue | None:
@@ -185,7 +191,14 @@ def check_frozen_camera(ep: Episode, cfg: QualityConfig) -> Issue | None:
     - Why require motion: if the robot stands still, an unchanged image is correct.
       A real USB camera that stalls repeats its last frame while the arm keeps moving.
     """
-    raise NotImplementedError
+    img = ep.images.astype(np.float32)
+    img_change = np.abs(np.diff(img, axis=0)).mean(axis=(1, 2, 3))
+    moved = np.abs(np.diff(ep.state, axis=0)).max(axis=1)
+    frozen = (img_change < cfg.frozen_pixel_eps) & (moved > cfg.motion_eps)
+    run = longest_true_run(frozen)
+    if run > cfg.max_frozen_frames:
+        return Issue(FROZEN_CAMERA, f"image unchanged for {run} frame pairs while the robot moved")
+    return None
 
 
 def check_idle(ep: Episode, cfg: QualityConfig) -> Issue | None:
@@ -195,7 +208,12 @@ def check_idle(ep: Episode, cfg: QualityConfig) -> Issue | None:
     Hint: idle stretches teach the policy to stand still. At inference the robot then
     freezes in that pose, because "doing nothing" was a valid demonstrated action.
     """
-    raise NotImplementedError
+    change = np.abs(np.diff(ep.action, axis=0)).max(axis=1)
+    idle = change < cfg.idle_eps
+    seconds = longest_true_run(idle) / ep.fps
+    if seconds > cfg.max_idle_seconds:
+        return Issue(IDLE, f"idle for {seconds:.1f} s (limit {cfg.max_idle_seconds} s)")
+    return None
 
 
 # --------------------------------------------------------------------------- #
@@ -215,7 +233,41 @@ def check_dataset(episodes: list[Episode], cfg: QualityConfig | None = None) -> 
     Hint: if check_length finds mismatched stream lengths, the other checks may index
     out of range. Decide: skip them, or truncate to the shortest stream. Say which in a comment.
     """
-    raise NotImplementedError
+    cfg = cfg or QualityConfig()
+    low, high = compute_action_bounds(episodes, cfg)  # once, from all episodes
+
+    reports = []
+    for ep in episodes:
+        issues = []
+        length_issue = check_length(ep, cfg)
+        if length_issue is not None:
+            issues.append(length_issue)
+
+        # Decision: if state, action and images have different lengths, SKIP the other
+        # checks (do not truncate). A dropped frame can be anywhere in the episode, so
+        # cutting to the shortest stream still leaves every frame after the drop paired
+        # with the wrong image. The checks would then judge misaligned data. The LENGTH
+        # issue already rejects the episode, and the operator re-records it.
+        mismatched = not (len(ep.state) == len(ep.action) == len(ep.images))
+        if not mismatched:
+            for issue in (
+                check_finite(ep),
+                check_action_range(ep, low, high),
+                check_dark_frames(ep, cfg),
+                check_frozen_camera(ep, cfg),
+                check_idle(ep, cfg),
+            ):
+                if issue is not None:
+                    issues.append(issue)
+
+        reports.append(EpisodeReport(
+            index=ep.index,
+            length=len(ep),
+            issues=issues,
+            action_min=[float(v) for v in np.nanmin(ep.action, axis=0)],
+            action_max=[float(v) for v in np.nanmax(ep.action, axis=0)],
+        ))
+    return reports
 
 
 # --------------------------------------------------------------------------- #
