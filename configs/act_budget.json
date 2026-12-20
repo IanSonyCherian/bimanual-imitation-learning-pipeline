@@ -1,0 +1,7 @@
+{
+  "job": "act-probe-20261220-103909",
+  "instance": "ml.g5.xlarge",
+  "batch_size": 8,
+  "sec_per_step": 0.096,
+  "startup_s": 117.1
+}
