@@ -208,7 +208,8 @@ def client():
 
 
 def test_service_health_and_act(client):
-    assert client.get("/health").json() == {"status": "ok", "policy": "dummy3", "chunk_size": 3}
+    assert client.get("/health").json() == {"status": "ok", "policy": "dummy3", "chunk_size": 3,
+                                          "uses_image": False}
     b64, shape = I.encode_image(FRAME)
     r = client.post("/act", json={"state": STATE.tolist(), "image_b64": b64, "image_shape": shape})
     assert r.status_code == 200

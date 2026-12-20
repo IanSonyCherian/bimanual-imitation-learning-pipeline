@@ -8,7 +8,7 @@ Contract (the robot client in Task 6 talks to this):
   POST /act   {"state": [14 floats], "image_b64": "<raw uint8 HxWx3, base64>", "image_shape": [480, 640, 3]}
           ->  {"actions": [[14 floats], ...], "policy": "...", "inference_ms": 0.4}
       "actions" is a CHUNK: 1 row for your own policies, 100 rows for ACT (2 s of motion at 50 Hz).
-  GET /health -> {"status": "ok", "policy": ..., "chunk_size": ...}
+  GET /health -> {"status": "ok", "policy": ..., "chunk_size": ..., "uses_image": ...}
   GET /stats  -> latency summary (p50 / p95 / p99 / over-budget count)
 
 The robot always sends the raw camera frame (480x640). How a policy shrinks or normalizes it is
@@ -269,6 +269,7 @@ class ACTRunner:
             preprocessor_overrides={"device_processor": {"device": device}},
         )
         self.name = "act"
+        self.uses_image = True
         self.chunk_size = int(self.policy.config.chunk_size)
         h, w = 480, 640
         for _ in range(warmup):
@@ -278,7 +279,7 @@ class ACTRunner:
     def predict(self, obs: Observation) -> np.ndarray:
         if obs.image is None:
             raise ValueError("ACT needs the camera image")
-        img = torch.from_numpy(np.ascontiguousarray(obs.image)).permute(2, 0, 1).float() / 255.0
+        img = torch.from_numpy(obs.image.copy()).permute(2, 0, 1).float() / 255.0  # copy: decoded frames are read-only
         batch = self.pre({"observation.state": torch.from_numpy(obs.state.astype(np.float32)),
                           "observation.images.top": img})
         chunk = self.post(self.policy.predict_action_chunk(batch))
@@ -290,6 +291,7 @@ class DummyRunner:
 
     def __init__(self, chunk_size: int = 1, delay_s: float = 0.0, offset: float = 0.0, name: str = "dummy"):
         self.chunk_size, self.delay_s, self.offset, self.name = chunk_size, delay_s, offset, name
+        self.uses_image = False
 
     def predict(self, obs: Observation) -> np.ndarray:
         if self.delay_s:
@@ -314,7 +316,9 @@ def create_app(runner, budget_ms: float = BUDGET_MS):
 
     @app.get("/health")
     def health():
-        return {"status": "ok", "policy": runner.name, "chunk_size": runner.chunk_size}
+        # uses_image: the robot sends (and renders) a camera frame only if the policy needs one.
+        return {"status": "ok", "policy": runner.name, "chunk_size": runner.chunk_size,
+                "uses_image": bool(getattr(runner, "uses_image", True))}
 
     @app.get("/stats")
     def stats():
