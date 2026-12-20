@@ -66,5 +66,22 @@
       "SAVE_CHECKPOINT": "true",
       "JOB_TAG": "act-25demos"
     }
+  },
+  {
+    "job": "act-50demos-20261220-132356",
+    "launched_utc": "2026-12-20T12:23:58Z",
+    "spot": false,
+    "max_run_s": 4500,
+    "env": {
+      "DATASET_REPO_ID": "lerobot/aloha_sim_transfer_cube_human",
+      "EPISODES": "[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49]",
+      "STEPS": "41000",
+      "BATCH_SIZE": "8",
+      "SEED": "0",
+      "LOG_FREQ": "200",
+      "SAVE_FREQ": "8000",
+      "SAVE_CHECKPOINT": "true",
+      "JOB_TAG": "act-50demos"
+    }
   }
 ]
