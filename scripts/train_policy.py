@@ -28,6 +28,7 @@ from bimanual_il.policy import (
     TrainConfig,
     build_policy,
     config_dict,
+    set_seed,
     train,
 )
 from bimanual_il.splits import frame_indices, read_manifest
@@ -108,6 +109,7 @@ def main() -> None:
     base_hold = mse(a_val, action_norm.normalize(data["state"][f_val]))  # "action = current state"
     print(f"Baselines (val MSE): predict mean {base_mean:.4f} | hold current position {base_hold:.4f}")
 
+    set_seed(cfg.seed)  # BEFORE building the model: the initial weights come from this seed
     model = build_policy(args.model)
     n_params = sum(p.numel() for p in model.parameters())
     print(f"Model {args.model}: {n_params:,} parameters")
