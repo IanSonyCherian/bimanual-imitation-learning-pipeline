@@ -264,7 +264,7 @@ class Controller:
         if self.pending is not None:
             try:
                 answer = self.pending.wait(self.timeout_s)
-            except Exception:
+            except Exception:  # noqa: BLE001  any service failure = fallback, never a crash
                 self.stats.errors += 1
                 self.pending = None
                 answer = None
