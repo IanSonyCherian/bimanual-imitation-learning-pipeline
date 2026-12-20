@@ -9,3 +9,10 @@ checkpoints/
 reports/*
 !reports/.gitkeep
 .env
+
+# Task 3
+configs/aws.json
+models/
+
+# Task 4
+data/
