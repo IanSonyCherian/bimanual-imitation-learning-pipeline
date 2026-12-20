@@ -10,6 +10,7 @@ dependencies = ["numpy"]
 lerobot = ["lerobot[aloha,training]==0.7.1"]  # training: needed by lerobot-train
 aws = ["boto3[crt]"]  # crt: needed for credentials from `aws login`
 serve = ["fastapi", "uvicorn", "httpx"]  # Task 5: inference service
+report = ["matplotlib"]  # Task 8: plots
 dev = ["pytest", "ruff"]
 
 [build-system]
