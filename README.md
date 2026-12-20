@@ -46,12 +46,12 @@ Full design decision: [docs/fallback_decision.md](docs/fallback_decision.md)
 
 ```
 50 human demos (LeRobot dataset)
-  -> data quality check (Task 1) -> episode split + 25/50 subsets (Task 2)
-  -> training: ACT on AWS SageMaker (Task 3) | own MLP/CNN in PyTorch (Task 4)
-  -> FastAPI inference service (Task 5)
-  -> 50 Hz robot client with timeout + fallback, MuJoCo simulator (Task 6)
-  -> metrics: success rate + Wilson CI, time-to-validated-skill, data efficiency (Task 7)
-  -> design decision: fallback under latency (Task 8)
+  -> data quality check  -> episode split + 25/50 subsets 
+  -> training: ACT on AWS SageMaker | own MLP/CNN in PyTorch 
+  -> FastAPI inference service 
+  -> 50 Hz robot client with timeout + fallback, MuJoCo simulator 
+  -> metrics: success rate + Wilson CI, time-to-validated-skill, data efficiency 
+  -> design decision: fallback under latency 
 ```
 
 | Part | Written by me | Used |
