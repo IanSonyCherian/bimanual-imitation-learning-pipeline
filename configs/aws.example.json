@@ -1,0 +1,5 @@
+{
+  "profile": null,
+  "bucket": "sagemaker-bimanual-ACCOUNTID",
+  "role_name": "SageMakerExecutionRole-bimanual"
+}
