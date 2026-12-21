@@ -1,6 +1,16 @@
 # bimanual-imitation-learning-pipeline
 
 [![CI](https://github.com/IanSonyCherian/bimanual-imitation-learning-pipeline/actions/workflows/ci.yml/badge.svg)](https://github.com/IanSonyCherian/bimanual-imitation-learning-pipeline/actions/workflows/ci.yml)
+[![Python 3.12](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
+[![ACT success: 82%](https://img.shields.io/badge/ACT_success-82%25_%2841%2F50%29-brightgreen)](#results)
+
+[![PyTorch](https://img.shields.io/badge/PyTorch-EE4C2C?logo=pytorch&logoColor=white)](https://pytorch.org/)
+[![LeRobot 0.7.1](https://img.shields.io/badge/LeRobot-0.7.1-FFD21E?logo=huggingface&logoColor=black)](https://github.com/huggingface/lerobot)
+[![MuJoCo](https://img.shields.io/badge/MuJoCo-ALOHA_sim-0B3D91)](https://mujoco.org/)
+[![AWS SageMaker](https://img.shields.io/badge/AWS-SageMaker-FF9900)](https://aws.amazon.com/sagemaker/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
 ![ACT-50 transferring the cube in simulation](docs/robot.gif)
 
