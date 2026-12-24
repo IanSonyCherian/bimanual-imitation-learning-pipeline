@@ -13,15 +13,13 @@ I built an end-to-end pipeline that teaches a simulated two-arm ALOHA robot to p
 
 ## Results
 
-All policies were evaluated on the same 50 cube positions (seeds 1000-1049), through the
+Both ACT models were evaluated on the same 50 cube positions (seeds 1000-1049), through the
 deployed inference service, in simulation (MuJoCo, `AlohaTransferCube-v0`).
 
 | Policy | Made by | Demos | Success | 95% CI (Wilson) |
 | --- | --- | --- | --- | --- |
 | ACT-50 | LeRobot ACT, trained by me on SageMaker | 50 | 41/50 = **82%** | 69-90% |
 | ACT-25 | LeRobot ACT, trained by me on SageMaker | 25 | 23/50 = 46% | 33-60% |
-| MLP (my simpler model) | written and trained by me | 45 | 0/50 = 0% | 0-7% |
-| CNN (my simpler model) | written and trained by me | 45 | 0/50 = 0% | 0-7% |
 
 | Metric | Value |
 | --- | --- |
@@ -84,7 +82,6 @@ SageMaker training jobs instead (AWS account, `configs/aws.json`, see `configs/a
 
 - **More evidence before decisions.** Each model was trained once and evaluated on 50 episodes. Several training seeds and more episodes would show how much of the 25 -> 50 demo gain is real.
 - **Safety on a real arm.** The fallback study ran in simulation. On hardware I would add a limit on the joint jump per control step and a maximum age for an action chunk.
-- **My simpler models.** Next: let my own model plan several movements at once, like ACT, and see how much that improves it.
 
 ## Credits
 
