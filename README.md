@@ -69,19 +69,6 @@ When the service answers late, I would ship the "chunk" fallback: keep executing
 | Robot client | `src/bimanual_il/client.py` (controller, fallback, 50 Hz loop) | gym-aloha / MuJoCo |
 | Metrics | `src/bimanual_il/metrics.py`, `src/bimanual_il/latency_study.py` | |
 
-## Run it
-
-```
-uv venv --python 3.12 && source .venv/bin/activate
-make install
-make test        # 229 tests
-make pipeline    # data check -> splits -> own policies -> ACT -> deployment check -> evaluation -> report
-make all         # + latency study + robot video
-```
-
-`make pipeline` uses the ACT models in `models/`. `TRAIN_ACT=1 make pipeline` launches new
-SageMaker training jobs instead (AWS account, `configs/aws.json`, see `configs/aws.example.json`).
-
 ## Limitations and next steps
 
 - **More evidence before decisions.** Each model was trained once and evaluated on 50 episodes. Several training seeds and more episodes would show how much of the 25 -> 50 demo gain is real.
