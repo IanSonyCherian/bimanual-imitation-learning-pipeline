@@ -47,14 +47,6 @@ With 25 demos the robot succeeded in 46% of the tests; with 50 demos, in 82%. So
 
 When the service answers late, I would ship the "chunk" fallback: keep executing the rest of the previous action chunk instead of freezing. It scored equal or higher at every latency (84% vs 68% at 100 ms), but with 50 episodes per cell the intervals overlap, so this is a trend and not a proven win. On a real arm I would add a per-tick jump limit and a maximum chunk age before trusting it.
 
-### Inference service (CPU laptop)
-
-| Policy | Server inference p50 | Round trip p50 / p99 | Over 20 ms budget |
-| --- | --- | --- | --- |
-| MLP | 2.3 ms | 9.6 / 16.4 ms | 0% |
-| CNN | 3.2 ms | 11.2 / 21.7 ms | 1.7% |
-| ACT | 334 ms | 346 / 415 ms | 100% (returns 100 actions = 2 s of motion) |
-
 ## How it works
 
 ```
