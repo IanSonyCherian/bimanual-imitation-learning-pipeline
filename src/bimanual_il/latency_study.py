@@ -8,7 +8,7 @@ of injected latency (+ 350 ms, about your laptop's real ACT latency from Task 5)
 time, and measures success rate and the largest commanded jump between two ticks.
 
 YOU implement every function marked `TODO (you)`, then write the conclusion in your own words
-(docs/fallback_decision.md). Done when: `pytest tests/test_task8.py` passes, the plot exists, and
+(README, "Latency and the safety fallback"). Done when: `pytest tests/test_task8.py` passes, the plot exists, and
 the conclusion says which fallback wins, by how much, and why.
 """
 

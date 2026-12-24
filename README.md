@@ -37,8 +37,6 @@ Going from 25 to 50 demos raised ACT's success from 46% to 82%. My own MLP and C
 
 When the service answers late, I would ship the "chunk" fallback: keep executing the rest of the previous action chunk instead of freezing. It scored equal or higher at every latency (84% vs 68% at 100 ms), but with 50 episodes per cell the intervals overlap, so this is a trend and not a proven win. On a real arm I would add a per-tick jump limit and a maximum chunk age before trusting it.
 
-Full design decision: [docs/fallback_decision.md](docs/fallback_decision.md)
-
 ### Inference service (CPU laptop)
 
 | Policy | Server inference p50 | Round trip p50 / p99 | Over 20 ms budget |
@@ -68,7 +66,6 @@ Full design decision: [docs/fallback_decision.md](docs/fallback_decision.md)
 | Inference service | `src/bimanual_il/inference.py` (validation, PyTorch inference, latency tracking) | FastAPI, LeRobot ACT runner |
 | Robot client | `src/bimanual_il/client.py` (controller, fallback, 50 Hz loop) | gym-aloha / MuJoCo |
 | Metrics | `src/bimanual_il/metrics.py`, `src/bimanual_il/latency_study.py` | |
-| Design decision | `docs/fallback_decision.md` | |
 
 ## Run it
 
