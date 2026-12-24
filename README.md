@@ -36,9 +36,8 @@ Example, ACT-50: k = 41, n = 50, p = 0.82 → 69% to 90%. Implemented in `src/bi
 
 | Metric | Value |
 | --- | --- |
-| Data efficiency (ACT, 25 -> 50 demos) | 46% -> 82%, intervals do not overlap |
-| Time-to-validated-skill (lower CI bound >= 30%) | ACT-25 after 16.4 h wall clock, 1.2 h compute |
-| Cloud cost (2 training jobs + probes, ml.g5.xlarge on-demand) | about $3.80 |
+| GPU training, both models (AWS) | 2.4 hours |
+| Cloud cost, both models + test runs | under $4 |
 
 With 25 demos the robot succeeded in 46% of the tests; with 50 demos, in 82%. So more demos made it much better.
 
