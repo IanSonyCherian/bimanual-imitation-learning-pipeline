@@ -13,8 +13,7 @@ I built an end-to-end pipeline that teaches a simulated two-arm ALOHA robot to p
 
 ## Results
 
-Both ACT models were evaluated on the same 50 cube positions (seeds 1000-1049), through the
-deployed inference service, in simulation (MuJoCo, `AlohaTransferCube-v0`).
+Both ACT models were tested on the same 50 starting positions of the cube in a physics simulator (MuJoCo).
 
 | Policy | Made by | Demos | Success | 95% CI (Wilson) |
 | --- | --- | --- | --- | --- |
