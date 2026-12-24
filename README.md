@@ -31,8 +31,6 @@ deployed inference service, in simulation (MuJoCo, `AlohaTransferCube-v0`).
 
 With 25 demos the robot succeeded in 46% of the tests; with 50 demos, in 82%. So more demos made it much better.
 
-My own two simpler models (MLP and CNN) never completed the task. They decide one movement at a time, while ACT plans the next 2 seconds of movement at once. On paper my models looked fine, because their training error was low, but in the simulation they never handed the cube over. The lesson: judge a robot model by whether it does the task, not by its training numbers.
-
 ### Latency and the safety fallback
 
 ![Success and smoothness vs latency](docs/fallback_vs_latency.png)
