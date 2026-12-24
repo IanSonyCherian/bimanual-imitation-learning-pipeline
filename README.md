@@ -20,6 +20,20 @@ Both ACT models were tested on the same 50 starting positions of the cube in a p
 | ACT-50 | LeRobot ACT, trained by me on SageMaker | 50 | 41/50 = **82%** | 69-90% |
 | ACT-25 | LeRobot ACT, trained by me on SageMaker | 25 | 23/50 = 46% | 33-60% |
 
+**95% CI (Wilson):** 50 tests cannot give the exact success rate; another 50 tests would give a slightly different number. The 95% confidence interval (CI) is the range that contains the true success rate with 95% confidence. It is computed with the Wilson score interval, a standard method for success rates measured over a limited number of trials. Unlike the simple "rate ± 1.96 × standard error" rule, it stays meaningful for small test counts and for rates near 0% or 100%.
+
+<details>
+<summary>How it is calculated</summary>
+
+For k successes in n trials, p = k / n and z = 1.96 (95%):
+
+- center = (p + z² / 2n) / (1 + z² / n)
+- half-width = z · √( p(1 − p) / n + z² / 4n² ) / (1 + z² / n)
+- interval = center ± half-width
+
+Example, ACT-50: k = 41, n = 50, p = 0.82 → 69% to 90%. Implemented in `src/bimanual_il/metrics.py`.
+</details>
+
 | Metric | Value |
 | --- | --- |
 | Data efficiency (ACT, 25 -> 50 demos) | 46% -> 82%, intervals do not overlap |
