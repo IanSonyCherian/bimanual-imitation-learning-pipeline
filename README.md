@@ -20,8 +20,8 @@ deployed inference service, in simulation (MuJoCo, `AlohaTransferCube-v0`).
 | --- | --- | --- | --- | --- |
 | ACT-50 | LeRobot ACT, trained by me on SageMaker | 50 | 41/50 = **82%** | 69-90% |
 | ACT-25 | LeRobot ACT, trained by me on SageMaker | 25 | 23/50 = 46% | 33-60% |
-| MLP (single-step baseline) | written and trained by me | 45 | 0/50 = 0% | 0-7% |
-| CNN (single-step baseline) | written and trained by me | 45 | 0/50 = 0% | 0-7% |
+| MLP (my simpler model) | written and trained by me | 45 | 0/50 = 0% | 0-7% |
+| CNN (my simpler model) | written and trained by me | 45 | 0/50 = 0% | 0-7% |
 
 | Metric | Value |
 | --- | --- |
@@ -29,7 +29,9 @@ deployed inference service, in simulation (MuJoCo, `AlohaTransferCube-v0`).
 | Time-to-validated-skill (lower CI bound >= 30%) | ACT-25 after 16.4 h wall clock, 1.2 h compute |
 | Cloud cost (2 training jobs + probes, ml.g5.xlarge on-demand) | about $3.80 |
 
-Going from 25 to 50 demos raised ACT's success from 46% to 82%. I wrote the MLP and CNN as single-step baselines, to test what action chunking adds: they predict one action at a time, ACT predicts a chunk of 100. On the same 50 cube positions where ACT reaches 82%, both baselines reach 0/50. Their offline validation error looked good (5x lower than copying the input, val MSE 0.021 vs 0.105), so a loss curve alone would have passed them; only the task evaluation in simulation showed they cannot do the task. That is why this pipeline validates skills by success rate, not by training loss.
+With 25 demos the robot succeeded in 46% of the tests; with 50 demos, in 82%. So more demos made it much better.
+
+My own two simpler models (MLP and CNN) never completed the task. They decide one movement at a time, while ACT plans the next 2 seconds of movement at once. On paper my models looked fine, because their training error was low, but in the simulation they never handed the cube over. The lesson: judge a robot model by whether it does the task, not by its training numbers.
 
 ### Latency and the safety fallback
 
@@ -84,7 +86,7 @@ SageMaker training jobs instead (AWS account, `configs/aws.json`, see `configs/a
 
 - **More evidence before decisions.** Each model was trained once and evaluated on 50 episodes. Several training seeds and more episodes would show how much of the 25 -> 50 demo gain is real.
 - **Safety on a real arm.** The fallback study ran in simulation. On hardware I would add a limit on the joint jump per control step and a maximum age for an action chunk.
-- **Single-step baselines.** Next: give my own CNN an action-chunk output and measure how much of ACT's gap that closes.
+- **My simpler models.** Next: let my own model plan several movements at once, like ACT, and see how much that improves it.
 
 ## Credits
 
