@@ -1,15 +1,15 @@
-"""Task 8: hold vs chunk fallback under injected latency (plumbing).
+"""Hold vs chunk fallback under injected latency.
 
 Run from the repo root:
   python scripts/latency_study.py --path models/<50-demo job>/pretrained_model
   python scripts/latency_study.py --path ... --episodes 30          (faster, wider intervals)
 
 What it does:
-1. Starts the Task 5 service with your ACT (real HTTP), uses your Task 6 Controller.
-2. For each latency (default 0, 20, 50, 100 ms + 350 ms = about your laptop's real ACT latency)
+1. Starts the inference service with ACT (real HTTP), uses the Controller from client.py.
+2. For each latency (default 0, 20, 50, 100 ms + 350 ms = about the real ACT latency on a laptop CPU)
    and each fallback (hold, chunk): 50 episodes, seeds 1000..1049 (same cube positions as
-   Task 7), simulated time, so the result does not depend on how fast this laptop is.
-3. ACT asks for a new chunk every --execute-steps actions (default 50 = 1 s). Task 7 used all
+   the evaluation), simulated time, so the result does not depend on how fast this laptop is.
+3. ACT asks for a new chunk every --execute-steps actions (default 50 = 1 s). The evaluation used all
    100 (LeRobot's default); here the chunk must have actions LEFT while the next answer is on
    its way, otherwise "chunk" has nothing to fall back on and both fallbacks would be identical.
    At 0 ms both fallbacks behave the same (the answer is never late), so 0 ms is run once.
@@ -102,7 +102,7 @@ def plot(cells, latencies, out: Path) -> None:
 
 def main() -> None:
     p = argparse.ArgumentParser()
-    p.add_argument("--path", required=True, help="ACT pretrained_model dir (use your best one)")
+    p.add_argument("--path", required=True, help="ACT pretrained_model dir (the best one)")
     p.add_argument("--latencies", type=float, nargs="+", default=[0, 20, 50, 100, 350])
     p.add_argument("--episodes", type=int, default=50)
     p.add_argument("--seed0", type=int, default=1000)

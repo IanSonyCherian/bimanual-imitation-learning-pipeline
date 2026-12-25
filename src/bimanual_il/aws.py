@@ -1,4 +1,4 @@
-"""AWS plumbing for Task 3 (boto3). You do not need to change this file.
+"""AWS helpers for SageMaker training (boto3).
 
 Credentials come from `aws login` (AWS CLI >= 2.32). boto3 picks them up automatically
 for the profile in AWS_PROFILE (or the default profile).

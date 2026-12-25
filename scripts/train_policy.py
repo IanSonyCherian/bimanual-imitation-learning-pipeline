@@ -1,4 +1,4 @@
-"""Task 4: train your own policy on the real human demos, on the laptop CPU (plumbing).
+"""Train an own policy (MLP or CNN) on the real human demos, on a laptop CPU.
 
 Run from the repo root:
   python scripts/train_policy.py --model mlp
@@ -8,7 +8,7 @@ First run: decodes all 20,000 frames once (about 1 minute) into data/aloha_top_6
 (about 300 MB, not in git). Later runs load that file in seconds.
 
 Output:
-  checkpoints/own_<model>/best.pt    weights + normalizers + settings (used by Task 5)
+  checkpoints/own_<model>/best.pt    weights + normalizers + settings (used by the inference service)
   reports/own_policy/<model>.json   losses, baselines, error in radians, CPU inference time
 """
 
@@ -148,7 +148,7 @@ def main() -> None:
     print(f"val mean abs error {err.mean():.4f} (joints in rad; grippers in their own unit) | "
           f"worst: {JOINT_NAMES[int(err.argmax())]} {err.max():.4f}")
     print(f"training {hist['seconds']:.0f} s, {len(hist['val_loss'])} epochs, early stop: {hist['stopped_early']}")
-    print(f"CPU inference, 1 observation: {infer_ms:.2f} ms (Task 5 budget: 20 ms per control step)")
+    print(f"CPU inference, 1 observation: {infer_ms:.2f} ms (budget: 20 ms per control step)")
     print(f"Checkpoint: {ckpt_path.relative_to(ROOT)} | Report: {out.relative_to(ROOT)}")
 
 

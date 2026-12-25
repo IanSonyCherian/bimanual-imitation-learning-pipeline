@@ -1,4 +1,4 @@
-"""Task 7 tests (known values). Run from the repo root: pytest tests/test_task7.py -q
+"""Validation metrics tests (known values). Run from the repo root: pytest tests/test_metrics.py -q
 
 Groups (run one with -k):
   wilson      the interval itself (reference values from scipy.stats.binomtest(...).proportion_ci("wilson"))

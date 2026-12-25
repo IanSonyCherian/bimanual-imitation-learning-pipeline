@@ -1,4 +1,4 @@
-"""Task 5 tests. Run from the repo root: pytest tests/test_task5.py -v"""
+"""Inference service tests. Run from the repo root: pytest tests/test_inference.py -v"""
 
 import base64
 

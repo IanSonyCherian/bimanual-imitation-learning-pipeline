@@ -1,4 +1,4 @@
-"""Task 3: launch and monitor ACT training jobs on AWS SageMaker (plumbing around your cloud.py).
+"""Launch and monitor ACT training jobs on AWS SageMaker (uses cloud.py).
 
 Run from the repo root, after `aws login`:
   python scripts/act_cloud.py check                 # credentials, bucket, role

@@ -1,4 +1,4 @@
-"""Task 2: build the split manifest from the Task 1 report.
+"""Build the split manifest from the data quality report.
 
 Run from the repo root (after scripts/check_data.py):  python scripts/make_splits.py
 Output: configs/splits.json  (commit this file: it defines the experiments)
@@ -53,9 +53,9 @@ def main() -> None:
         "dataset": DEFAULT_REPO_ID,
         "seed": SEED,
         "excluded_by_quality_check": excluded,
-        # Task 4 (own policy): train on `train`, early-stop on `val`.
+        # Own policies: train on `train`, early-stop on `val`.
         "own_policy": {"val_fraction": VAL_FRACTION, "train": train, "val": val},
-        # Task 3 (ACT on SageMaker): evaluated in simulation, so no validation split needed.
+        # ACT on SageMaker: evaluated in simulation, so no validation split needed.
         "act_subsets": subsets,
     }
     out = write_manifest(args.out, manifest)

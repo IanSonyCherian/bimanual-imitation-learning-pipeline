@@ -1,4 +1,4 @@
-"""Task 5: run the inference service (plumbing).
+"""Run the inference service.
 
 Run from the repo root:
   python scripts/serve.py --policy own_cnn

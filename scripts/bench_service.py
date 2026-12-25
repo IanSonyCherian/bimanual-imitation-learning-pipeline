@@ -1,4 +1,4 @@
-"""Task 5: benchmark the service over real HTTP, with real validation frames (plumbing).
+"""Benchmark the inference service over real HTTP, with real validation frames.
 
 Run from the repo root:
   python scripts/bench_service.py --policy own_cnn

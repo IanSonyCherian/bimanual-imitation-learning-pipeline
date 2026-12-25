@@ -1,4 +1,4 @@
-"""Task 4 tests. Run from the repo root: pytest tests/test_task4.py -v"""
+"""Own policies (MLP, CNN) tests. Run from the repo root: pytest tests/test_policy.py -v"""
 
 import numpy as np
 import pytest

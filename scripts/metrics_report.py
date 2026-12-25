@@ -1,13 +1,13 @@
-"""Task 7: results table + time-to-validated-skill + data efficiency (plumbing).
+"""Results table + time-to-validated-skill + data efficiency.
 
 Run from the repo root after scripts/evaluate.py for each policy:
   python scripts/metrics_report.py
   python scripts/metrics_report.py --threshold 0.3 --rule lower_bound     (the defaults)
 
 Where the times come from:
-- data ready: when configs/splits.json was first committed (Task 2: checked + split data).
+- data ready: when configs/splits.json was first committed (checked + split data).
 - training end and training time:
-    ACT: SageMaker DescribeTrainingJob (TrainingEndTime, TrainingTimeInSeconds) if your AWS
+    ACT: SageMaker DescribeTrainingJob (TrainingEndTime, TrainingTimeInSeconds) if the AWS
          login is still valid; otherwise the job's launch time (configs/cloud_jobs.json) and the
          time stamp of the trained model file (written on SageMaker at the end of training).
     own: reports/own_policy/<model>.json ("seconds") and the checkpoint file's time stamp.
@@ -71,8 +71,8 @@ def who(e: dict) -> str:
     if e["reference"]:
         return "LeRobot team (reference, not mine)"
     if e["policy"] == "act":
-        return "LeRobot ACT, trained by me (Task 3)"
-    return "written + trained by me (Task 4)"
+        return "LeRobot ACT, trained by me on SageMaker"
+    return "written + trained by me"
 
 
 def fmt_h(seconds: float) -> str:
@@ -120,7 +120,7 @@ def main() -> None:
     n_txt = str(ns[0]) if len(ns) == 1 else "/".join(map(str, ns)) + " (differs!)"
     rule_txt = ("lower end of the 95% interval" if args.rule == "lower_bound" else "measured rate")
     lines = [
-        "# Results (Task 7)", "",
+        "# Results", "",
         (f"Simulated ALOHA, AlohaTransferCube-v0, {n_txt} episodes per policy "
         "(same seeds for all), through the deployed inference service, no added latency."),
         f"Validated skill = {rule_txt} >= {args.threshold:.0%}.", "",

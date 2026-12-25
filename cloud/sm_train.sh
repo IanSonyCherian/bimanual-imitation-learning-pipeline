@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Start script of the SageMaker training job. Runs INSIDE the AWS PyTorch container
-# (plumbing; you do not need to change it). SageMaker starts it via ContainerEntrypoint.
+# SageMaker starts it via ContainerEntrypoint.
 #
 # Parameters arrive as environment variables (JobConfig.env):
 #   DATASET_REPO_ID, EPISODES ("[0,1,...]"), STEPS, BATCH_SIZE, SAVE_FREQ, LOG_FREQ, SEED,

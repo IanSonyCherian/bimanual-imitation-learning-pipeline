@@ -1,4 +1,4 @@
-"""Task 2 tests. Run from the repo root: pytest tests/test_task2.py -v"""
+"""Split and subsets tests. Run from the repo root: pytest tests/test_splits.py -v"""
 
 import numpy as np
 import pytest
@@ -22,7 +22,7 @@ def test_usable_skips_flagged_and_sorts():
     assert sp.usable_episodes(reports) == [1, 7]
 
 
-def test_usable_with_task1_planted_dataset():
+def test_usable_with_planted_dataset():
     episodes, planted = make_planted_dataset()
     usable = sp.usable_episodes(check_dataset(episodes))
     assert usable == sorted(set(range(12)) - set(planted))
@@ -126,7 +126,7 @@ def test_frame_indices_unknown_episode_is_empty():
     assert len(sp.frame_indices(np.array([0, 0, 1]), [5])) == 0
 
 
-# --- manifest (plumbing) --------------------------------------------------------------
+# --- manifest --------------------------------------------------------------------------
 
 
 def test_manifest_roundtrip(tmp_path):

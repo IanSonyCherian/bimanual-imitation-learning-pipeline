@@ -1,4 +1,4 @@
-"""Task 6 tests. Run from the repo root: pytest tests/test_task6.py -q
+"""Robot client tests. Run from the repo root: pytest tests/test_client.py -q
 
 Groups (run one with -k):
   controller   simulated time, deterministic: requests, holds, errors, chunks, time alignment
@@ -187,7 +187,7 @@ def test_loop_simulated_time_does_not_sleep():
 
 
 def test_loop_keeps_50hz_with_slow_service():
-    """THE Task 6 test: the service needs 70 ms, the loop must still tick every 20 ms and fall back."""
+    """Key test: the service needs 70 ms, the loop must still tick every 20 ms and fall back."""
     policy = C.FakePolicy(delay_s=0.07)
     req = C.ThreadedRequester(policy)
     try:

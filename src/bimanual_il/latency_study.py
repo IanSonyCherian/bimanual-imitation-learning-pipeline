@@ -1,15 +1,12 @@
-"""Task 8: design decision. Which fallback should the robot use when the policy answers late?
+"""Design decision: which fallback should the robot use when the policy answers late?
 
   (a) "hold"  : stop and hold the last action until the new chunk arrives
   (b) "chunk" : keep executing the rest of the previous ACT chunk while waiting
 
 The experiment (scripts/latency_study.py) runs ACT with both fallbacks under 0, 20, 50, 100 ms
-of injected latency (+ 350 ms, about your laptop's real ACT latency from Task 5), in simulated
+of injected latency (+ 350 ms, about the real ACT latency on a laptop CPU), in simulated
 time, and measures success rate and the largest commanded jump between two ticks.
-
-YOU implement every function marked `TODO (you)`, then write the conclusion in your own words
-(README, "Latency and the safety fallback"). Done when: `pytest tests/test_task8.py` passes, the plot exists, and
-the conclusion says which fallback wins, by how much, and why.
+The conclusion is in the README ("Latency and the safety fallback").
 """
 
 import numpy as np
@@ -18,7 +15,7 @@ ARM_JOINTS = [0, 1, 2, 3, 4, 5, 7, 8, 9, 10, 11, 12]  # 14 values minus the two 
 
 
 # --------------------------------------------------------------------------- #
-# TODO (you)
+# Analysis
 # --------------------------------------------------------------------------- #
 
 
@@ -27,7 +24,7 @@ def latency_ticks(latency_ms: float, period_ms: float = 20.0, timeout_ms: float 
 
     The k-th wait (k = 0 is the tick that sent the request) covers time up to
     k * period_ms + timeout_ms. Return the smallest k >= 0 with latency_ms <= k * period_ms +
-    timeout_ms. This must match VirtualRequester in client.py (Task 6).
+    timeout_ms. This must match VirtualRequester in client.py.
     Examples: 0 ms -> 0, 15 ms -> 0, 20 ms -> 1, 50 ms -> 2, 100 ms -> 5.
     Raise ValueError for a negative latency.
     """
@@ -60,7 +57,7 @@ def max_jump(actions: np.ndarray, joints: list[int] | None = None) -> float:
 
 
 def compare(hold: dict, chunk: dict) -> str:
-    """Which fallback wins at one latency? Arguments are success summaries (Task 7:
+    """Which fallback wins at one latency? Arguments are success summaries (metrics.py:
     "rate", "ci_low", "ci_high").
     "chunk" if chunk's 95 % interval lies entirely above hold's, "hold" if the other way
     round, otherwise "tie" (the difference is within the noise of the episodes run)."""

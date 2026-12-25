@@ -1,4 +1,4 @@
-"""Run the Task 1 data quality check on the real dataset and write the report.
+"""Run the data quality check on the real dataset and write the report.
 
 Run from the repo root:  python scripts/check_data.py
 Output: reports/data_quality/report.md and report.json

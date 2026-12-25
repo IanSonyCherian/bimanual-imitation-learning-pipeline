@@ -1,4 +1,4 @@
-"""Load a LeRobot dataset (v3.0 format, LeRobot 0.7.1) into Episode objects. Plumbing."""
+"""Load a LeRobot dataset (v3.0 format, LeRobot 0.7.1) into Episode objects."""
 
 import numpy as np
 

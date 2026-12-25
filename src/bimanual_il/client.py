@@ -1,8 +1,5 @@
-"""Task 6: robot client. A 50 Hz control loop that asks the inference service (Task 5) for
-actions and never lets a late or bad answer stall or endanger the robot.
-
-YOU implement every part marked `TODO (you)`. Everything else is plumbing.
-Done when: `pytest tests/test_task6.py` passes. The key test runs the loop against an
+"""Robot client: a 50 Hz control loop that asks the inference service for actions and never
+lets a late or bad answer stall or endanger the robot. The key test runs the loop against an
 artificially slow fake service and shows (1) the fallback is used and (2) the loop rate stays
 at 50 Hz.
 
@@ -21,7 +18,7 @@ Two ways to run the same Controller:
     by the wall clock. This is how a real robot runs.
   - VirtualRequester: simulated time. The answer is computed at once, but released only after
     `latency_s` of virtual time. Deterministic and independent of laptop speed: used by the
-    tests, the evaluation (Task 7, latency 0) and the latency study (Task 8: 0/20/50/100 ms).
+    tests, the evaluation (latency 0) and the latency study (0/20/50/100 ms).
 """
 
 import time
@@ -40,12 +37,12 @@ SOURCES = ("plan", "chunk", "hold")  # where a tick's action came from
 
 
 # --------------------------------------------------------------------------- #
-# Plumbing: policies the client can talk to
+# Policies the client can talk to
 # --------------------------------------------------------------------------- #
 
 
 class HttpPolicy:
-    """The deployed service (Task 5) over HTTP. __call__(state, image) -> (N, 14) actions."""
+    """The deployed inference service over HTTP. __call__(state, image) -> (N, 14) actions."""
 
     def __init__(self, url: str, http_timeout_s: float = 2.0):
         import httpx
@@ -95,7 +92,7 @@ class FakePolicy:
 
 
 # --------------------------------------------------------------------------- #
-# Plumbing: requesters (real time vs simulated time)
+# Requesters (real time vs simulated time)
 # --------------------------------------------------------------------------- #
 
 
@@ -165,7 +162,7 @@ class VirtualRequester:
 
 
 # --------------------------------------------------------------------------- #
-# Plumbing: statistics
+# Statistics
 # --------------------------------------------------------------------------- #
 
 
@@ -184,12 +181,12 @@ class TickStats:
 
 
 # --------------------------------------------------------------------------- #
-# TODO (you): the controller
+# The controller
 # --------------------------------------------------------------------------- #
 
 
 def _valid(answer) -> bool:
-    """Plumbing helper: True if answer is a (N >= 1, 14) array of finite numbers."""
+    """True if answer is a (N >= 1, 14) array of finite numbers."""
     a = np.asarray(answer)
     return a.ndim == 2 and a.shape[0] >= 1 and a.shape[1] == STATE_DIM and bool(np.isfinite(a).all())
 
@@ -199,7 +196,7 @@ class Controller:
     action per tick.
 
     execute_steps: how many actions of each answer to execute before asking again.
-      1 for your own policies (one action per answer). ACT returns 100; LeRobot's own
+      1 for the own MLP/CNN policies (one action per answer). ACT returns 100; LeRobot's own
       evaluation executes all 100 (n_action_steps = 100) before asking again.
     fallback: what to do when the plan is used up and the next answer is not there yet.
     """
@@ -215,7 +212,7 @@ class Controller:
         self.reset()
 
     def reset(self) -> None:
-        """Plumbing: forget everything (call at the start of each episode)."""
+        """Forget everything (call at the start of each episode)."""
         self.pending = None       # the request in flight (has .wait(timeout_s)), or None
         self.pending_age = 0      # completed ticks since `pending` was sent
         self.queue: list[np.ndarray] = []  # remaining actions of the current answer, in order
@@ -227,8 +224,8 @@ class Controller:
     def tick(self, state: np.ndarray, image_fn) -> np.ndarray:
         """One control step. Returns ONE action, shape (14,), float32, always finite.
 
-        state: current joint reading (14,). image_fn: call it to get the camera frame; only call
-        it when you actually send a request AND self.requester.uses_image (rendering costs time).
+        state: current joint reading (14,). image_fn: returns the camera frame; called only when a
+        request is actually sent AND self.requester.uses_image (rendering costs time).
 
         Steps:
         1. plan_ok = self.executed < self.execute_steps and the queue is not empty.
@@ -310,7 +307,7 @@ class Controller:
 
 
 # --------------------------------------------------------------------------- #
-# TODO (you): the control loop
+# The control loop
 # --------------------------------------------------------------------------- #
 
 
@@ -324,7 +321,7 @@ class EpisodeResult:
     tick_ms: np.ndarray        # time between consecutive tick starts, ms (len = steps - 1)
     sources: list[str] = field(default_factory=list)  # controller.last_source per tick
     stats: dict = field(default_factory=dict)          # controller.stats.as_dict() at the end
-    renders: int = 0           # camera frames rendered (plumbing fills it in)
+    renders: int = 0           # camera frames rendered (filled in by the caller)
 
 
 def run_episode(sim, controller: Controller, seed: int, max_steps: int = 400,
@@ -379,7 +376,7 @@ def run_episode(sim, controller: Controller, seed: int, max_steps: int = 400,
 
 
 # --------------------------------------------------------------------------- #
-# Plumbing: fake simulator for tests, summaries
+# Fake simulator for tests, summaries
 # --------------------------------------------------------------------------- #
 
 
@@ -417,7 +414,7 @@ def longest_run(sources: list[str], value: str = "hold") -> int:
 
 
 def summarize(results: list[EpisodeResult]) -> dict:
-    """Aggregate episodes for reports (plumbing)."""
+    """Aggregate episodes for reports."""
     ticks = sum(r.steps for r in results)
     tot = {k: sum(r.stats.get(k, 0) for r in results) for k in TickStats().as_dict()}
     tick_ms = np.concatenate([r.tick_ms for r in results]) if results else np.array([])

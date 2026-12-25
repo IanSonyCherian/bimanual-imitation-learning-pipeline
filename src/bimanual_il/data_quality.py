@@ -1,12 +1,9 @@
-"""Task 1: data quality check on human teleoperation demos.
-
-YOU implement every function marked `TODO (you)`. Everything else is plumbing.
-Done when: `pytest tests/test_task1.py` passes.
+"""Data quality check on human teleoperation demos.
 
 Why this matters: a policy trained on 50 demos copies whatever is in them.
 One demo with a frozen camera or a sensor glitch is 2% of the training data.
-In NEURA Gym, this check runs right after a teleoperation session, while the
-operator is still on site and can re-record the bad demo.
+Ideally this check runs right after a teleoperation session, while the operator
+is still on site and can re-record the bad demo.
 
 All images are uint8 (T, H, W, 3). All thresholds live in QualityConfig.
 """
@@ -71,7 +68,7 @@ class EpisodeReport:
 
 
 # --------------------------------------------------------------------------- #
-# TODO (you): helpers
+# Helpers
 # --------------------------------------------------------------------------- #
 
 
@@ -80,9 +77,6 @@ def longest_true_run(mask: np.ndarray) -> int:
 
     longest_true_run(np.array([0, 1, 1, 0, 1, 1, 1, 0], bool)) == 3
     longest_true_run(np.array([], bool)) == 0
-
-    Hint: a Python loop over the array is fine (400 elements). A vectorised version
-    pads the mask with False on both ends and uses np.diff to find run starts and ends.
     """
     best = 0          # longest run seen so far
     current = 0       # length of the run you're in right now
@@ -96,7 +90,7 @@ def longest_true_run(mask: np.ndarray) -> int:
 
 
 # --------------------------------------------------------------------------- #
-# TODO (you): per-episode checks. Each returns an Issue, or None if the check passes.
+# Per-episode checks. Each returns an Issue, or None if the check passes.
 # --------------------------------------------------------------------------- #
 
 
@@ -129,14 +123,9 @@ def compute_action_bounds(
     low, high = quantiles cfg.range_quantiles over all frames (finite values only),
     then widen each side by cfg.range_margin * (high - low).
 
-    Hints:
-    - Concatenate all actions to (N, 14). NaN/inf would poison the quantiles:
-      replace non-finite values with NaN and use np.nanquantile(..., axis=0).
-    - Why quantiles and not min/max: one glitching episode must not widen the bounds
-      enough to hide itself.
-    - Why data-driven and not hardware limits: the robot can reach poses the task never
-      needs. A demo far outside the task's normal range is suspicious even if it is
-      physically possible.
+    Non-finite values are ignored (nanquantile). Quantiles rather than min/max: one glitching
+    episode must not widen the bounds enough to hide itself. Data-driven rather than hardware
+    limits: a demo far outside the task's normal range is suspicious even if physically possible.
     """
 
     a = np.concatenate([ep.action for ep in episodes], axis=0)  # (N, 14), a new array
@@ -151,8 +140,7 @@ def check_action_range(ep: Episode, low: np.ndarray, high: np.ndarray) -> Issue 
     """ACTION_RANGE if any finite action value is below low or above high (per joint).
     Name the joints (JOINT_NAMES) in the message.
 
-    Hint: ignore non-finite values here (check_finite reports them). Comparisons with
-    NaN are False, so `a < low` already ignores NaN, but `inf > high` is True: mask it.
+    Non-finite values are ignored here (check_finite reports them).
     """
 
     a = ep.action                                       # (T, 14)
@@ -168,8 +156,6 @@ def check_action_range(ep: Episode, low: np.ndarray, high: np.ndarray) -> Issue 
 def check_dark_frames(ep: Episode, cfg: QualityConfig) -> Issue | None:
     """DARK_FRAMES if the fraction of frames with mean pixel value < cfg.dark_threshold
     is above cfg.max_dark_fraction.
-
-    Hint: mean over axes (1, 2, 3) gives one brightness value per frame.
     """
     brightness = ep.images.mean(axis=(1, 2, 3))
     dark = brightness < cfg.dark_threshold
@@ -185,11 +171,8 @@ def check_frozen_camera(ep: Episode, cfg: QualityConfig) -> Issue | None:
     the image does not change (mean abs diff < frozen_pixel_eps) while the robot moves
     (max abs state diff > motion_eps).
 
-    Hints:
-    - Convert images to float (or int16) BEFORE subtracting: uint8 wraps around (3 - 5 = 254).
-    - Both diffs have length T - 1. Combine the two bool arrays with &, then longest_true_run.
-    - Why require motion: if the robot stands still, an unchanged image is correct.
-      A real USB camera that stalls repeats its last frame while the arm keeps moving.
+    Why require motion: if the robot stands still, an unchanged image is correct. A real USB
+    camera that stalls repeats its last frame while the arm keeps moving.
     """
     img = ep.images.astype(np.float32)
     img_change = np.abs(np.diff(img, axis=0)).mean(axis=(1, 2, 3))
@@ -205,8 +188,8 @@ def check_idle(ep: Episode, cfg: QualityConfig) -> Issue | None:
     """IDLE if the longest stretch where max abs action diff < cfg.idle_eps is longer than
     cfg.max_idle_seconds. Convert frames to seconds with ep.fps.
 
-    Hint: idle stretches teach the policy to stand still. At inference the robot then
-    freezes in that pose, because "doing nothing" was a valid demonstrated action.
+    Why: idle stretches teach the policy to stand still. At inference the robot then freezes
+    in that pose, because "doing nothing" was a demonstrated action.
     """
     change = np.abs(np.diff(ep.action, axis=0)).max(axis=1)
     idle = change < cfg.idle_eps
@@ -217,7 +200,7 @@ def check_idle(ep: Episode, cfg: QualityConfig) -> Issue | None:
 
 
 # --------------------------------------------------------------------------- #
-# TODO (you): run everything
+# Run everything
 # --------------------------------------------------------------------------- #
 
 
@@ -229,9 +212,6 @@ def check_dataset(episodes: list[Episode], cfg: QualityConfig | None = None) -> 
     2. Bounds from compute_action_bounds over all episodes (computed once).
     3. Per episode: run every check, keep the non-None issues.
     4. Fill action_min / action_max per joint (np.nanmin / np.nanmax, as Python floats).
-
-    Hint: if check_length finds mismatched stream lengths, the other checks may index
-    out of range. Decide: skip them, or truncate to the shortest stream. Say which in a comment.
     """
     cfg = cfg or QualityConfig()
     low, high = compute_action_bounds(episodes, cfg)  # once, from all episodes
@@ -271,7 +251,7 @@ def check_dataset(episodes: list[Episode], cfg: QualityConfig | None = None) -> 
 
 
 # --------------------------------------------------------------------------- #
-# Plumbing: report writing
+# Report writing
 # --------------------------------------------------------------------------- #
 
 

@@ -1,7 +1,7 @@
-"""Task 8 tests. Run from the repo root: pytest tests/test_task8.py -q
+"""Latency study tests. Run from the repo root: pytest tests/test_latency_study.py -q
 
 Groups (run one with -k):
-  ticks    latency_ticks, incl. consistency with VirtualRequester from Task 6
+  ticks    latency_ticks, incl. consistency with VirtualRequester in client.py
   jump     max_jump
   compare  compare
 """

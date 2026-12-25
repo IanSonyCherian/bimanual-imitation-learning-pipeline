@@ -1,9 +1,5 @@
-"""Task 7: the validation metrics NEURA Gym names in the job posting:
-skill success rate, time-to-validated-skill and data efficiency.
-
-YOU implement every function marked `TODO (you)`. Everything else is plumbing.
-Done when: `pytest tests/test_task7.py` passes (known values), and scripts/metrics_report.py
-prints the results table for your four policies.
+"""Validation metrics for learned robot skills: skill success rate, time-to-validated-skill
+and data efficiency.
 
 Why a confidence interval: 2 successes out of 3 is "67 %", but the true rate could be anything
 from about 21 % to 94 %. A success rate without its interval invites wrong decisions
@@ -25,7 +21,7 @@ RULES = ("lower_bound", "point")
 
 
 # --------------------------------------------------------------------------- #
-# TODO (you): success rate with a confidence interval
+# Success rate with a confidence interval
 # --------------------------------------------------------------------------- #
 
 
@@ -72,7 +68,7 @@ def is_validated(summary: dict, threshold: float, rule: str = "lower_bound") -> 
 
 
 # --------------------------------------------------------------------------- #
-# TODO (you): time-to-validated-skill
+# Time-to-validated-skill
 # --------------------------------------------------------------------------- #
 
 
@@ -107,7 +103,7 @@ def time_to_validated_skill(data_ready: datetime, evaluations: list[dict], thres
 
 
 # --------------------------------------------------------------------------- #
-# TODO (you): data efficiency
+# Data efficiency
 # --------------------------------------------------------------------------- #
 
 

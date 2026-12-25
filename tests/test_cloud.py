@@ -1,4 +1,4 @@
-"""Task 3 tests. Run from the repo root: pytest tests/test_task3.py -v"""
+"""Cloud training (SageMaker) tests. Run from the repo root: pytest tests/test_cloud.py -v"""
 
 import subprocess
 import sys
@@ -237,7 +237,7 @@ def test_latest_checkpoint_cli(tmp_path):
     assert out.stdout.strip() == str(best)
 
 
-# --- plumbing sanity ---------------------------------------------------------------------------
+# --- sanity checks -----------------------------------------------------------------------------
 
 
 def test_container_script_is_valid_bash():

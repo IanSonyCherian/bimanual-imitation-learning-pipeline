@@ -1,12 +1,9 @@
-"""Task 3: cloud training of ACT on AWS SageMaker, on a measured GPU budget.
-
-YOU implement every function marked `TODO (you)`. Everything else is plumbing.
-Done when: `pytest tests/test_task3.py` passes, then both training jobs run in AWS.
+"""Cloud training of ACT on AWS SageMaker, on a measured GPU budget.
 
 Stdlib only (no numpy, no boto3): this module also runs INSIDE the training container,
 where it finds the checkpoint to resume from after a spot interruption.
 
-Facts this module relies on (checked against LeRobot 0.7.1 before writing it):
+Facts this module relies on (checked against LeRobot 0.7.1):
 - A lerobot-train log line looks like
   "... step:12K smpl:96K ep:240 epch:6.00 loss:0.412 grdn:21.3 lr:1.0e-05 data_s:0.004
    prep_s:0.026 updt_s:0.162 step_s:0.170 smp/s:47 l1_loss:0.090 kld_loss:0.032"
@@ -62,7 +59,7 @@ class JobConfig:
 
 
 # --------------------------------------------------------------------------- #
-# TODO (you): read the training log
+# Read the training log
 # --------------------------------------------------------------------------- #
 
 
@@ -70,8 +67,6 @@ def parse_big_number(text: str) -> float:
     """Undo LeRobot's number formatting: "950" -> 950.0, "12K" -> 12000.0, "1.5M" -> 1.5e6.
 
     Suffixes: K = 1e3, M = 1e6, B = 1e9. Raise ValueError on anything else ("abc", "").
-
-    Hint: look at the last character; float() handles the rest.
     """
     if not text:
         raise ValueError("empty string")
@@ -90,11 +85,9 @@ def parse_train_log(lines: Iterable[str]) -> list[dict[str, float]]:
     "step" is read with parse_big_number (so it is approximate above 1000).
     Lines without those fields (progress bars, warnings, pip output) are skipped.
 
-    Hints:
-    - The fields are "key:value" tokens separated by spaces: line.split().
-    - Careful: "l1_loss:0.090" and "kld_loss:0.032" also end in "loss". Match the
-      token key exactly ("loss"), not with endswith or `in`.
-    - A missing key in a matching line is a format change: raise KeyError, do not guess.
+    Fields are "key:value" tokens separated by spaces. "l1_loss" and "kld_loss" also end in
+    "loss", so keys are matched exactly. A missing key in a matching line is a format change:
+    KeyError, never a guess.
     """
     records = []
     for line in lines:
@@ -127,8 +120,6 @@ def seconds_per_step(records: list[dict[str, float]], skip_first: int = 1) -> fl
     dataloader fill and cuDNN autotuning (on the laptop CPU run it was 15 s vs 5 s).
     Later, a single slow interval (a checkpoint save, a slow S3 sync) must not move the
     estimate. The median ignores both; the mean does not.
-
-    Hint: statistics.median.
     """
     times = [r["step_s"] for r in records[skip_first:]]
     if not times:
@@ -138,7 +129,7 @@ def seconds_per_step(records: list[dict[str, float]], skip_first: int = 1) -> fl
 
 
 # --------------------------------------------------------------------------- #
-# TODO (you): budget
+# Budget
 # --------------------------------------------------------------------------- #
 
 
@@ -186,7 +177,7 @@ def cost_usd(billed_s: float, price_per_hour: float = PRICE_PER_HOUR_USD) -> flo
 
 
 # --------------------------------------------------------------------------- #
-# TODO (you): the SageMaker job request
+# The SageMaker job request
 # --------------------------------------------------------------------------- #
 
 
@@ -214,12 +205,9 @@ def training_job_request(cfg: JobConfig) -> dict:
     Raise ValueError if the job name is invalid (empty, > 63 chars, any character other than
     letters, digits and hyphens, or not starting AND ending with a letter or digit).
 
-    Hints:
-    - Valid name pattern: r"[a-zA-Z0-9](-*[a-zA-Z0-9]){0,62}" with re.fullmatch.
-    - AWS rule: MaxWaitTimeInSeconds must be >= MaxRuntimeInSeconds, and must NOT be set
-      without spot. That is why spot_wait_s is added, not used alone.
-    - The tests validate your dict against the real SageMaker API schema (botocore),
-      offline. A typo in a key name fails there before it costs a launch.
+    AWS requires MaxWaitTimeInSeconds >= MaxRuntimeInSeconds and allows it only with spot,
+    which is why spot_wait_s is added to the runtime. The tests validate the request against
+    the real SageMaker API schema (botocore), offline, so a wrong key fails before a launch.
     """
     if not re.fullmatch(r"[a-zA-Z0-9](-*[a-zA-Z0-9]){0,62}", cfg.job_name):
         raise ValueError(f"invalid SageMaker job name: {cfg.job_name!r}")
@@ -269,7 +257,7 @@ def training_job_request(cfg: JobConfig) -> dict:
 
 
 # --------------------------------------------------------------------------- #
-# TODO (you): resume after a spot interruption (runs inside the container)
+# Resume after a spot interruption (runs inside the container)
 # --------------------------------------------------------------------------- #
 
 
@@ -307,7 +295,7 @@ def latest_checkpoint(checkpoints_dir: str | Path) -> Path | None:
 
 
 # --------------------------------------------------------------------------- #
-# Plumbing: CLI used by cloud/sm_train.sh inside the container
+# CLI used by cloud/sm_train.sh inside the container
 # --------------------------------------------------------------------------- #
 
 

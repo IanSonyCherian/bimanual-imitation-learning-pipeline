@@ -1,4 +1,4 @@
-"""Synthetic ALOHA-like episodes for tests. Plumbing, reused by later tasks.
+"""Synthetic ALOHA-like episodes for tests.
 
 Clean episodes: smooth joint trajectories (sinusoids), action leads state by 2 frames,
 camera frames show two squares that move with the arms, plus sensor noise.

@@ -1,4 +1,4 @@
-"""Record one episode as a video, to SEE what the robot does (plumbing).
+"""Record one episode as a video, to SEE what the robot does.
 
 Run from the repo root, e.g.:
   python scripts/record_episode.py --policy act --path models/<job>/pretrained_model --seed 0
@@ -7,8 +7,8 @@ Then open the video:  xdg-open reports/videos/<policy>_seed0.mp4
 
 Why a video and no live window: the simulator renders offscreen (MUJOCO_GL=egl), which works
 on any machine without a display setup. The episode runs in simulated time (same Controller
-and run_episode as Task 6), one frame per control step, and the video plays at 50 fps = real
-speed. --gif also writes a small GIF (for the README later).
+and run_episode as the robot client), one frame per control step, and the video plays at 50 fps = real
+speed. --gif also writes a small GIF (for the README).
 """
 
 import argparse

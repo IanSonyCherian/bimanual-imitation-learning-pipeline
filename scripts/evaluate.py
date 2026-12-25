@@ -1,4 +1,4 @@
-"""Task 7: evaluate one policy over 50 episodes through the deployed service (plumbing).
+"""Evaluate one policy over 50 episodes through the deployed inference service.
 
 Run from the repo root, e.g.:
   python scripts/evaluate.py --name act25 --policy act --path models/<25-demo job>/pretrained_model
@@ -7,15 +7,15 @@ Run from the repo root, e.g.:
   python scripts/evaluate.py --name own_cnn --policy own_cnn
   python scripts/evaluate.py --name lerobot_reference --policy act --path models/lerobot-reference --reference
 
-How: the Task 5 service runs in this process (real HTTP), the Task 6 Controller and run_episode
-drive the simulator in simulated time with NO added latency (Task 8 adds latency). ACT executes
+How: the inference service runs in this process (real HTTP), the Controller and run_episode
+drive the simulator in simulated time with NO added latency (the latency study adds it). ACT executes
 its whole chunk before asking again, as LeRobot's own evaluation does (n_action_steps = 100).
 Seeds 1000..1049 decide the cube positions: the same 50 positions for every policy, so the
 policies are compared on identical tasks. (LeRobot's published evaluation of its reference
 model also starts at seed 1000, see its eval_info.json.)
 
-Output: reports/eval/<name>.json (per-episode results, timing, your success_summary).
---reference marks a model you did not train (shown in the table, excluded from
+Output: reports/eval/<name>.json (per-episode results, timing, success_summary).
+--reference marks a model not trained here (shown in the table, excluded from
 time-to-validated-skill and data efficiency).
 """
 
@@ -53,7 +53,7 @@ def main() -> None:
     p.add_argument("--seed0", type=int, default=1000)
     p.add_argument("--max-steps", type=int, default=400)
     p.add_argument("--demos", type=int, default=None, help="override the detected demo count")
-    p.add_argument("--reference", action="store_true", help="a model you did not train")
+    p.add_argument("--reference", action="store_true", help="a model not trained here")
     args = p.parse_args()
 
     server, url = start_service(args.policy, args.path)

@@ -1,13 +1,10 @@
-"""Task 5: live inference service. Your PyTorch inference code + a FastAPI app around it.
+"""Live inference service: PyTorch inference + a FastAPI app around it, within the 50 Hz
+budget (20 ms per control step).
 
-YOU implement every part marked `TODO (you)`. Everything else is plumbing.
-Done when: `pytest tests/test_task5.py` passes, and scripts/bench_service.py shows your policy
-answering within the 50 Hz budget (20 ms per control step).
-
-Contract (the robot client in Task 6 talks to this):
+Contract (the robot client talks to this):
   POST /act   {"state": [14 floats], "image_b64": "<raw uint8 HxWx3, base64>", "image_shape": [480, 640, 3]}
           ->  {"actions": [[14 floats], ...], "policy": "...", "inference_ms": 0.4}
-      "actions" is a CHUNK: 1 row for your own policies, 100 rows for ACT (2 s of motion at 50 Hz).
+      "actions" is a CHUNK: 1 row for the own MLP/CNN policies, 100 rows for ACT (2 s of motion at 50 Hz).
   GET /health -> {"status": "ok", "policy": ..., "chunk_size": ..., "uses_image": ...}
   GET /stats  -> latency summary (p50 / p95 / p99 / over-budget count)
 
@@ -15,9 +12,9 @@ The robot always sends the raw camera frame (480x640). How a policy shrinks or n
 the service's business: the robot must not need to know model internals, so a new model can be
 deployed without touching the robot.
 
-Facts (measured before writing this, LeRobot 0.7.1, 2-core CPU):
+Measured (LeRobot 0.7.1, 2-core CPU):
 - ACT on CPU: ~165 ms per call, FIRST call ~1.9 s (lazy initialisation). Hence warm-up at start.
-- Your CNN: ~0.4 ms per call; MLP ~0.05 ms.
+- Own CNN: ~0.4 ms per call; MLP ~0.05 ms.
 """
 
 import base64
@@ -42,7 +39,7 @@ class Observation:
 
 
 # --------------------------------------------------------------------------- #
-# Plumbing: image encoding for clients
+# Image encoding for clients
 # --------------------------------------------------------------------------- #
 
 
@@ -53,7 +50,7 @@ def encode_image(image: np.ndarray) -> tuple[str, list[int]]:
 
 
 # --------------------------------------------------------------------------- #
-# TODO (you): decode and validate the request
+# Decode and validate the request
 # --------------------------------------------------------------------------- #
 
 
@@ -66,8 +63,7 @@ def decode_image(b64: str, shape: list[int]) -> np.ndarray:
     - the string is not valid base64 (base64.b64decode(..., validate=True) raises binascii.Error,
       which is a subclass of ValueError, so it passes through by itself).
 
-    Hint: np.frombuffer(raw, dtype=np.uint8).reshape(shape). frombuffer returns a READ-ONLY view
-    of the bytes; that is fine here because nothing writes into the image.
+    frombuffer returns a read-only view of the bytes; nothing writes into the image.
     """
     if (not isinstance(shape, (list, tuple)) or len(shape) != 3
             or not all(isinstance(s, int) and not isinstance(s, bool) and s > 0 for s in shape)
@@ -105,7 +101,7 @@ def parse_observation(state: list[float], image_b64: str | None, image_shape: li
 
 
 # --------------------------------------------------------------------------- #
-# TODO (you): latency tracking
+# Latency tracking
 # --------------------------------------------------------------------------- #
 
 
@@ -128,8 +124,6 @@ class LatencyTracker:
         """{"count", "p50_ms", "p95_ms", "p99_ms", "max_ms", "over_budget", "over_budget_rate"}
         over the kept window. over_budget = how many took LONGER than budget_ms.
         With no samples: count 0 and every other value 0.0 (not NaN: this goes into JSON).
-
-        Hint: np.percentile(values, [50, 95, 99]).
         """
         vals = np.asarray(self._samples, dtype=np.float64)
         n = len(vals)
@@ -143,12 +137,12 @@ class LatencyTracker:
                 "over_budget_rate": over / n}
 
 # --------------------------------------------------------------------------- #
-# TODO (you): run your own policy (Task 4 checkpoint)
+# Own policy (MLP / CNN checkpoint)
 # --------------------------------------------------------------------------- #
 
 
 class OwnPolicyRunner:
-    """Serves a Task 4 checkpoint (MLP or CNN).
+    """Serves an own-policy checkpoint (MLP or CNN).
 
     __init__(checkpoint_path, device="cpu", warmup=3):
       - model, meta = load_checkpoint(checkpoint_path); move the model to `device`; eval mode.
@@ -160,10 +154,8 @@ class OwnPolicyRunner:
       - call self.predict `warmup` times on a zero observation (with a zero 480x640 image if the
         model uses images), so the first real request is not the slow one.
 
-    Hints:
-    - Training saw images that were downsampled by taking every image_stride-th pixel of the
-      480x640 camera frame (image[::stride, ::stride]). Serving must do EXACTLY the same, or
-      the model sees different inputs than it learned on (train/serve skew).
+    Images are downsampled exactly as in training (every image_stride-th pixel of the 480x640
+    frame); otherwise the model sees different inputs than it learned on (train/serve skew).
     """
 
     def __init__(self, checkpoint_path: str | Path, device: str = "cpu", warmup: int = 3):
@@ -217,7 +209,7 @@ class OwnPolicyRunner:
 
 
 # --------------------------------------------------------------------------- #
-# TODO (you): the request handler (pure function, the FastAPI route calls it)
+# The request handler (pure function, the FastAPI route calls it)
 # --------------------------------------------------------------------------- #
 
 
@@ -244,15 +236,15 @@ def handle_act(runner, tracker: LatencyTracker, state, image_b64, image_shape) -
 
 
 # --------------------------------------------------------------------------- #
-# Plumbing: ACT runner (LeRobot), dummy runner for tests, FastAPI app
+# ACT runner (LeRobot), dummy runner for tests, FastAPI app
 # --------------------------------------------------------------------------- #
 
 
 class ACTRunner:
-    """Serves a LeRobot ACT policy (Task 3 output: models/<job>/pretrained_model).
+    """Serves a LeRobot ACT policy (SageMaker output: models/<job>/pretrained_model).
 
     Returns the whole predicted chunk (100 x 14), not one action: the client decides how much
-    of it to execute (Task 6/8). Uses LeRobot's own pre/post-processors, saved with the policy,
+    of it to execute. Uses LeRobot's own pre/post-processors, saved with the policy,
     so normalization is exactly the one used in training.
     """
 
@@ -339,7 +331,7 @@ def create_app(runner, budget_ms: float = BUDGET_MS):
 
 
 def build_runner(kind: str, path: str | Path | None = None, device: str = "cpu"):
-    """kind: own_mlp | own_cnn | act | dummy. Default paths match Tasks 3 and 4."""
+    """kind: own_mlp | own_cnn | act | dummy. Default paths match the training scripts."""
     if kind in ("own_mlp", "own_cnn"):
         return OwnPolicyRunner(path or f"checkpoints/{kind}/best.pt", device=device)
     if kind == "act":

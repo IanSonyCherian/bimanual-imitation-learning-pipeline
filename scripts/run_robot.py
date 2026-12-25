@@ -1,4 +1,4 @@
-"""Task 6: drive the simulated ALOHA through the deployed inference service (plumbing).
+"""Drive the simulated ALOHA through the deployed inference service.
 
 Run from the repo root, e.g.:
   python scripts/run_robot.py --policy own_mlp --episodes 3 --realtime
@@ -7,9 +7,9 @@ Run from the repo root, e.g.:
   python scripts/run_robot.py --policy own_mlp --episodes 10 --latency-ms 50     (simulated time)
 
 What it does:
-1. Starts the service from Task 5 in this process (uvicorn thread, real HTTP on localhost),
+1. Starts the inference service in this process (uvicorn thread, real HTTP on localhost),
    unless --url points to one that is already running (python scripts/serve.py ...).
-2. Runs episodes of AlohaTransferCube (MuJoCo) with YOUR Controller and run_episode.
+2. Runs episodes of AlohaTransferCube (MuJoCo) with the Controller and run_episode from client.py.
    --realtime : real 50 Hz loop, requests in a background thread, wall-clock deadlines.
    otherwise  : simulated time; the answer is held back by --latency-ms of virtual time.
 3. Prints per-episode results and writes reports/robot/<policy>_<mode>.json.

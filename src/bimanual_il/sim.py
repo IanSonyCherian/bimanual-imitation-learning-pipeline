@@ -1,4 +1,4 @@
-"""Lean wrapper around gym-aloha's AlohaTransferCube-v0 (plumbing).
+"""Lean wrapper around gym-aloha's AlohaTransferCube-v0.
 
 Why not gym.make("gym_aloha/AlohaTransferCube-v0")? Every gym-aloha step renders THREE
 480x640 cameras (top, angle, front_close), although only "top" is used. Measured on a 2-core

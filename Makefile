@@ -13,7 +13,7 @@ VIDEO_SEED ?= 1001
 
 help:
 	@echo "make pipeline   data check -> splits -> own policies -> ACT -> deployment check -> eval -> report"
-	@echo "make all        pipeline + latency study (Task 8) + robot video"
+	@echo "make all        pipeline + latency study + robot video"
 	@echo "make test       all tests      make lint   ruff"
 	@echo "TRAIN_ACT=1     also launch new ACT training on SageMaker (otherwise the existing models are used)"
 
@@ -26,15 +26,15 @@ test:
 lint:
 	ruff check .
 
-data:                                   # Task 1 + 2
+data:                                   # data quality check + split
 	$(PY) scripts/check_data.py
 	$(PY) scripts/make_splits.py
 
-own:                                    # Task 4
+own:                                    # own MLP / CNN policies
 	$(PY) scripts/train_policy.py --model mlp
 	$(PY) scripts/train_policy.py --model cnn
 
-act:                                    # Task 3
+act:                                    # ACT on SageMaker
 ifeq ($(TRAIN_ACT),1)
 	$(PY) scripts/act_cloud.py check
 	$(PY) scripts/act_cloud.py train --demos 25 --on-demand
@@ -49,11 +49,11 @@ else
 	@echo "Using existing ACT models: $(ACT25) $(ACT50)"
 endif
 
-deploy-check:                           # Task 5: service answers, parity with offline
+deploy-check:                           # inference service answers, parity with offline
 	$(PY) scripts/bench_service.py --policy own_cnn --requests 100
 	$(PY) scripts/bench_service.py --policy act --path $(ACT50) --requests 20
 
-eval:                                   # Task 7: 50 episodes each through the service
+eval:                                   # 50 episodes each through the service
 	$(PY) scripts/evaluate.py --name act25 --policy act --path $(ACT25)
 	$(PY) scripts/evaluate.py --name act50 --policy act --path $(ACT50)
 	$(PY) scripts/evaluate.py --name own_mlp --policy own_mlp
@@ -62,7 +62,7 @@ eval:                                   # Task 7: 50 episodes each through the s
 report:
 	$(PY) scripts/metrics_report.py
 
-latency:                                # Task 8
+latency:                                # fallback under latency
 	$(PY) scripts/latency_study.py --path $(ACT50)
 	cp reports/latency/fallback_vs_latency.png docs/
 

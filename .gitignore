@@ -10,9 +10,9 @@ reports/*
 !reports/.gitkeep
 .env
 
-# Task 3
+# Cloud training: account settings, trained models
 configs/aws.json
 models/
 
-# Task 4
+# Own policies: image cache
 data/

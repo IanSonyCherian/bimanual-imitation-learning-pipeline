@@ -1,4 +1,4 @@
-"""Task 1 tests. Run from the repo root: pytest tests/test_task1.py -v"""
+"""Data quality check tests. Run from the repo root: pytest tests/test_data_quality.py -v"""
 
 import numpy as np
 import pytest

@@ -1,11 +1,8 @@
-"""Task 4: your own PyTorch policy (behaviour cloning), trained on the laptop CPU.
-
-YOU implement every part marked `TODO (you)`. Everything else is plumbing.
-Done when: `pytest tests/test_task4.py` passes, then both models train on the real demos.
+"""Own PyTorch policies (behaviour cloning), trained on a laptop CPU.
 
 The task: given what the robot sees now (14 joint positions, optionally the top camera image),
 predict what the human commanded now (14 joint targets). This is behaviour cloning, the
-simplest form of imitation learning. ACT (Task 3) is the strong version of the same idea.
+simplest form of imitation learning. ACT is the strong version of the same idea.
 
 Two models:
 - MLPPolicy: joints only. Fast, but blind: the cube is placed randomly in every episode, and
@@ -44,7 +41,7 @@ class TrainConfig:
 
 
 # --------------------------------------------------------------------------- #
-# TODO (you): normalization
+# Normalization
 # --------------------------------------------------------------------------- #
 
 
@@ -53,8 +50,8 @@ class Normalizer:
 
     Fit it on the TRAINING frames only. Validation frames must not influence the statistics,
     or the validation loss is no longer a measurement on unseen data (the same leakage idea
-    as in Task 2). The fitted statistics are saved inside the model checkpoint, because the
-    inference service (Task 5) must apply exactly the same transformation.
+    as in the split). The fitted statistics are saved inside the model checkpoint, because the
+    inference service must apply exactly the same transformation.
     """
 
     def __init__(self, mean: np.ndarray, std: np.ndarray):
@@ -66,8 +63,6 @@ class Normalizer:
         """Statistics over axis 0 of x (shape (N, D)). Every std below min_std is raised to min_std.
 
         Raise ValueError if x is not 2-D, has no rows, or contains NaN/inf.
-
-        Hint: np.maximum(x.std(axis=0), min_std).
         """
         x = np.asarray(x, dtype=np.float64)
         if x.ndim != 2:
@@ -93,7 +88,7 @@ class Normalizer:
         return (z * self.std + self.mean).astype(np.float32)
 
 
-    # plumbing: save/load with the checkpoint
+    # save/load with the checkpoint
     def state_dict(self) -> dict:
         return {"mean": self.mean.tolist(), "std": self.std.tolist()}
 
@@ -103,7 +98,7 @@ class Normalizer:
 
 
 # --------------------------------------------------------------------------- #
-# TODO (you): dataset
+# Dataset
 # --------------------------------------------------------------------------- #
 
 
@@ -121,11 +116,8 @@ class DemoDataset(Dataset):
         "action": normalized action, shape (14,)  (the training target)
         "image":  only if images is not None: shape (3, H, W), values in [0, 1]
 
-    Hints:
-    - Keep the big arrays as they are and index them in __getitem__: copying 18,000 images
-      into a new array per split doubles the memory for nothing.
-    - uint8 (H, W, 3) -> float (3, H, W): torch.from_numpy(img).permute(2, 0, 1).float() / 255.
-    - Image models expect channels first (C, H, W); the camera gives channels last.
+    The big arrays are indexed in __getitem__, not copied per split (copying 18,000 images
+    would double the memory). Images go from uint8 (H, W, 3) to float (3, H, W) in [0, 1].
     """
 
     def __init__(self, state, action, images, indices, state_norm: Normalizer, action_norm: Normalizer):
@@ -158,15 +150,13 @@ class DemoDataset(Dataset):
 
 
 # --------------------------------------------------------------------------- #
-# TODO (you): models. forward takes the batch dict and returns (B, 14) normalized actions.
+# Models. forward takes the batch dict and returns (B, 14) normalized actions.
 # --------------------------------------------------------------------------- #
 
 
 class MLPPolicy(nn.Module):
     """Joints only: Linear(14 -> hidden), ReLU, then (depth - 1) x [Linear(hidden -> hidden), ReLU],
     then Linear(hidden -> 14). Use batch["state"] only.
-
-    Hint: build a list of layers and wrap it in nn.Sequential(*layers).
     """
 
     def __init__(self, state_dim: int = 14, action_dim: int = 14, hidden: int = 256, depth: int = 2):
@@ -185,7 +175,7 @@ class MLPPolicy(nn.Module):
 
 
 class CNNPolicy(nn.Module):
-    """Joints + camera. Your own small image encoder, CPU-friendly (< 1M parameters in total).
+    """Joints + camera. A small own image encoder, CPU-friendly (< 1M parameters in total).
 
     Encoder for batch["image"] (B, 3, H, W):
         Conv2d(3 -> c1, kernel 5, stride 2, padding 2), ReLU,
@@ -195,11 +185,8 @@ class CNNPolicy(nn.Module):
     Head: concatenate the image features with batch["state"] -> MLP like MLPPolicy (2 hidden
     layers) -> action_dim.
 
-    Hints:
-    - AdaptiveAvgPool2d((4, 4)) makes the encoder work for any image size (60x80 here, other
-      sizes in the tests), and keeps a coarse map of WHERE things are in the image. Pooling to
-      (1, 1) would throw away the cube's position, which is the one thing the camera adds.
-    - torch.cat([features, state], dim=1).
+    AdaptiveAvgPool2d((4, 4)) works for any image size and keeps a coarse map of WHERE things
+    are. Pooling to (1, 1) would throw away the cube's position, the one thing the camera adds.
     """
 
     def __init__(self, state_dim: int = 14, action_dim: int = 14, hidden: int = 256,
@@ -234,7 +221,7 @@ class CNNPolicy(nn.Module):
 
 
 # --------------------------------------------------------------------------- #
-# TODO (you): early stopping, evaluation, training loop
+# Early stopping, evaluation, training loop
 # --------------------------------------------------------------------------- #
 
 
@@ -277,9 +264,6 @@ def evaluate(model: nn.Module, loader: DataLoader) -> float:
     - model.eval() and torch.no_grad(): no dropout/batch-norm updates, no gradient graph.
     - Weight each batch by its size. The last batch is usually smaller; averaging the batch
       means would over-weight it.
-
-    Hint: nn.functional.mse_loss(pred, target, reduction="sum") / (number of values) works,
-    or mean per batch * batch size, summed, / total samples.
     """
     model.eval()
     total_sq_error = 0.0
@@ -319,12 +303,9 @@ def train(
         "train_loss": list[float] (one per epoch), "val_loss": list[float],
         "best_epoch": int, "best_val_loss": float, "stopped_early": bool, "seconds": float
 
-    Hints:
-    - set_seed(cfg.seed) first, so runs are reproducible.
-    - Why a COPY: model.state_dict() returns references to the live tensors, which the next
-      optimizer.step() overwrites.
-    - Print one line per epoch (epoch, train loss, val loss, seconds): you will watch the CNN
-      train for several minutes.
+    Seeded with cfg.seed for reproducible runs. The best weights are kept as a COPY:
+    model.state_dict() returns references to the live tensors, which the next
+    optimizer.step() overwrites.
     """
     set_seed(cfg.seed)
     optimizer = torch.optim.AdamW(model.parameters(), lr=cfg.lr, weight_decay=cfg.weight_decay)
@@ -384,7 +365,7 @@ def train(
 
 
 # --------------------------------------------------------------------------- #
-# Plumbing
+# Helpers: seeding, model factory, checkpoints
 # --------------------------------------------------------------------------- #
 
 
