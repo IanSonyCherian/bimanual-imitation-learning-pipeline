@@ -1,0 +1,425 @@
+{
+  "name": "act25",
+  "policy": "act",
+  "path": "models/act-25demos-20261220-105625/pretrained_model",
+  "demos": 25,
+  "reference": false,
+  "seeds": [
+    1000,
+    1049
+  ],
+  "max_steps": 400,
+  "started_utc": "2026-12-20T19:34:37.422596+00:00",
+  "finished_utc": "2026-12-20T19:35:29.510167+00:00",
+  "eval_s": 52.08736723801121,
+  "summary": {
+    "n": 50,
+    "successes": 23,
+    "rate": 0.46,
+    "ci_low": 0.3296943460178263,
+    "ci_high": 0.5960136567161192
+  },
+  "mean_max_reward": 2.62,
+  "episodes": [
+    {
+      "seed": 1000,
+      "success": false,
+      "steps": 400,
+      "max_reward": 1.0,
+      "requests": 4,
+      "errors": 0
+    },
+    {
+      "seed": 1001,
+      "success": true,
+      "steps": 280,
+      "max_reward": 4.0,
+      "requests": 3,
+      "errors": 0
+    },
+    {
+      "seed": 1002,
+      "success": false,
+      "steps": 400,
+      "max_reward": 2.0,
+      "requests": 4,
+      "errors": 0
+    },
+    {
+      "seed": 1003,
+      "success": true,
+      "steps": 280,
+      "max_reward": 4.0,
+      "requests": 3,
+      "errors": 0
+    },
+    {
+      "seed": 1004,
+      "success": true,
+      "steps": 291,
+      "max_reward": 4.0,
+      "requests": 3,
+      "errors": 0
+    },
+    {
+      "seed": 1005,
+      "success": false,
+      "steps": 400,
+      "max_reward": 1.0,
+      "requests": 4,
+      "errors": 0
+    },
+    {
+      "seed": 1006,
+      "success": false,
+      "steps": 400,
+      "max_reward": 0.0,
+      "requests": 4,
+      "errors": 0
+    },
+    {
+      "seed": 1007,
+      "success": false,
+      "steps": 400,
+      "max_reward": 2.0,
+      "requests": 4,
+      "errors": 0
+    },
+    {
+      "seed": 1008,
+      "success": true,
+      "steps": 321,
+      "max_reward": 4.0,
+      "requests": 4,
+      "errors": 0
+    },
+    {
+      "seed": 1009,
+      "success": true,
+      "steps": 330,
+      "max_reward": 4.0,
+      "requests": 4,
+      "errors": 0
+    },
+    {
+      "seed": 1010,
+      "success": true,
+      "steps": 293,
+      "max_reward": 4.0,
+      "requests": 3,
+      "errors": 0
+    },
+    {
+      "seed": 1011,
+      "success": false,
+      "steps": 400,
+      "max_reward": 2.0,
+      "requests": 4,
+      "errors": 0
+    },
+    {
+      "seed": 1012,
+      "success": true,
+      "steps": 318,
+      "max_reward": 4.0,
+      "requests": 4,
+      "errors": 0
+    },
+    {
+      "seed": 1013,
+      "success": false,
+      "steps": 400,
+      "max_reward": 1.0,
+      "requests": 4,
+      "errors": 0
+    },
+    {
+      "seed": 1014,
+      "success": true,
+      "steps": 291,
+      "max_reward": 4.0,
+      "requests": 3,
+      "errors": 0
+    },
+    {
+      "seed": 1015,
+      "success": false,
+      "steps": 400,
+      "max_reward": 2.0,
+      "requests": 4,
+      "errors": 0
+    },
+    {
+      "seed": 1016,
+      "success": true,
+      "steps": 313,
+      "max_reward": 4.0,
+      "requests": 4,
+      "errors": 0
+    },
+    {
+      "seed": 1017,
+      "success": true,
+      "steps": 289,
+      "max_reward": 4.0,
+      "requests": 3,
+      "errors": 0
+    },
+    {
+      "seed": 1018,
+      "success": true,
+      "steps": 302,
+      "max_reward": 4.0,
+      "requests": 4,
+      "errors": 0
+    },
+    {
+      "seed": 1019,
+      "success": true,
+      "steps": 227,
+      "max_reward": 4.0,
+      "requests": 3,
+      "errors": 0
+    },
+    {
+      "seed": 1020,
+      "success": false,
+      "steps": 400,
+      "max_reward": 0.0,
+      "requests": 4,
+      "errors": 0
+    },
+    {
+      "seed": 1021,
+      "success": true,
+      "steps": 293,
+      "max_reward": 4.0,
+      "requests": 3,
+      "errors": 0
+    },
+    {
+      "seed": 1022,
+      "success": false,
+      "steps": 400,
+      "max_reward": 2.0,
+      "requests": 4,
+      "errors": 0
+    },
+    {
+      "seed": 1023,
+      "success": true,
+      "steps": 289,
+      "max_reward": 4.0,
+      "requests": 3,
+      "errors": 0
+    },
+    {
+      "seed": 1024,
+      "success": false,
+      "steps": 400,
+      "max_reward": 2.0,
+      "requests": 4,
+      "errors": 0
+    },
+    {
+      "seed": 1025,
+      "success": true,
+      "steps": 262,
+      "max_reward": 4.0,
+      "requests": 3,
+      "errors": 0
+    },
+    {
+      "seed": 1026,
+      "success": false,
+      "steps": 400,
+      "max_reward": 2.0,
+      "requests": 4,
+      "errors": 0
+    },
+    {
+      "seed": 1027,
+      "success": true,
+      "steps": 302,
+      "max_reward": 4.0,
+      "requests": 4,
+      "errors": 0
+    },
+    {
+      "seed": 1028,
+      "success": false,
+      "steps": 400,
+      "max_reward": 1.0,
+      "requests": 4,
+      "errors": 0
+    },
+    {
+      "seed": 1029,
+      "success": false,
+      "steps": 400,
+      "max_reward": 2.0,
+      "requests": 4,
+      "errors": 0
+    },
+    {
+      "seed": 1030,
+      "success": false,
+      "steps": 400,
+      "max_reward": 2.0,
+      "requests": 4,
+      "errors": 0
+    },
+    {
+      "seed": 1031,
+      "success": false,
+      "steps": 400,
+      "max_reward": 2.0,
+      "requests": 4,
+      "errors": 0
+    },
+    {
+      "seed": 1032,
+      "success": false,
+      "steps": 400,
+      "max_reward": 2.0,
+      "requests": 4,
+      "errors": 0
+    },
+    {
+      "seed": 1033,
+      "success": true,
+      "steps": 273,
+      "max_reward": 4.0,
+      "requests": 3,
+      "errors": 0
+    },
+    {
+      "seed": 1034,
+      "success": false,
+      "steps": 400,
+      "max_reward": 2.0,
+      "requests": 4,
+      "errors": 0
+    },
+    {
+      "seed": 1035,
+      "success": false,
+      "steps": 400,
+      "max_reward": 0.0,
+      "requests": 4,
+      "errors": 0
+    },
+    {
+      "seed": 1036,
+      "success": false,
+      "steps": 400,
+      "max_reward": 2.0,
+      "requests": 4,
+      "errors": 0
+    },
+    {
+      "seed": 1037,
+      "success": true,
+      "steps": 235,
+      "max_reward": 4.0,
+      "requests": 3,
+      "errors": 0
+    },
+    {
+      "seed": 1038,
+      "success": false,
+      "steps": 400,
+      "max_reward": 1.0,
+      "requests": 4,
+      "errors": 0
+    },
+    {
+      "seed": 1039,
+      "success": true,
+      "steps": 270,
+      "max_reward": 4.0,
+      "requests": 3,
+      "errors": 0
+    },
+    {
+      "seed": 1040,
+      "success": true,
+      "steps": 310,
+      "max_reward": 4.0,
+      "requests": 4,
+      "errors": 0
+    },
+    {
+      "seed": 1041,
+      "success": false,
+      "steps": 400,
+      "max_reward": 0.0,
+      "requests": 4,
+      "errors": 0
+    },
+    {
+      "seed": 1042,
+      "success": false,
+      "steps": 400,
+      "max_reward": 2.0,
+      "requests": 4,
+      "errors": 0
+    },
+    {
+      "seed": 1043,
+      "success": false,
+      "steps": 400,
+      "max_reward": 2.0,
+      "requests": 4,
+      "errors": 0
+    },
+    {
+      "seed": 1044,
+      "success": true,
+      "steps": 273,
+      "max_reward": 4.0,
+      "requests": 3,
+      "errors": 0
+    },
+    {
+      "seed": 1045,
+      "success": false,
+      "steps": 400,
+      "max_reward": 2.0,
+      "requests": 4,
+      "errors": 0
+    },
+    {
+      "seed": 1046,
+      "success": false,
+      "steps": 400,
+      "max_reward": 1.0,
+      "requests": 4,
+      "errors": 0
+    },
+    {
+      "seed": 1047,
+      "success": false,
+      "steps": 400,
+      "max_reward": 1.0,
+      "requests": 4,
+      "errors": 0
+    },
+    {
+      "seed": 1048,
+      "success": true,
+      "steps": 273,
+      "max_reward": 4.0,
+      "requests": 3,
+      "errors": 0
+    },
+    {
+      "seed": 1049,
+      "success": true,
+      "steps": 289,
+      "max_reward": 4.0,
+      "requests": 3,
+      "errors": 0
+    }
+  ]
+}
