@@ -8,6 +8,14 @@ outputs/
 checkpoints/
 reports/*
 !reports/.gitkeep
+# measured results that the README quotes
+!reports/eval/
+reports/eval/*
+!reports/eval/act25.json
+!reports/eval/act50.json
+!reports/latency/
+reports/latency/*
+!reports/latency/study.json
 .env
 
 # Cloud training: account settings, trained models
